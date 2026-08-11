@@ -84,8 +84,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="studentFileNames" class="note" style="margin-top:8px"></div>
 </div></div>
 
-<div class="card"><h2>② 文字识别 · Teacher Verification</h2>
-<textarea id="ocrText" rows="11" placeholder="AI 识别出的作文会显示在这里。原型版可先直接粘贴文字测试评分流程。"></textarea>
+<div class="card"><h2>② AI 识别作文 · Handwriting Recognition</h2>
+<div id="ocrStatus" style="padding:14px;border-radius:10px;background:#fff7e8;border:1px solid #f1d69b;line-height:1.6">
+<b>尚未进行文字识别</b><br>
+<span class="note">目前这个单机 HTML 原型尚未连接 AI 手写识别服务，所以上传文件后不会自动出现文字。正式版接入 AI 后，上传作文后会自动识别，并在这里显示结果。</span>
+</div>
+<div style="margin-top:10px">
+<label>识别文字（原型测试区）</label>
+<textarea id="ocrText" rows="8" placeholder="正式版将自动填入识别结果；目前如要测试评分流程，可暂时粘贴作文文字。"></textarea>
+</div>
 </div>
 
 <div class="card"><h2>P6 写作评分标准</h2>
@@ -99,7 +106,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <section>
 <div class="card">
 <h2>③ 标准化参考作文 · Anchor Scripts</h2>
-<p class="note">每个等级 2 篇。上传后即可直接输入内容分和语文分。此原型会在当前浏览器分页期间保留文件；分数与文件名则保存到浏览器。</p>
+<p class="note"><b>内容和语文分别按 20 分评定。</b> 每个等级的分数范围分别适用于「内容」和「语文」：等级一各 17–20；等级二各 13–16；等级三各 9–12；等级四各 5–8；等级五各 1–4。每个等级可上传 2 篇标准化参考作文。</p>
 <div id="anchorGrid" class="anchor-grid"></div>
 </div>
 
@@ -161,11 +168,23 @@ mt.onchange=()=>{
 student.onchange=updateIdentity; teacher.onchange=updateIdentity;
 
 document.getElementById('studentFiles').onchange=e=>{
- document.getElementById('studentFileNames').textContent=[...e.target.files].map(f=>f.name).join(' · ');
+ const names=[...e.target.files].map(f=>f.name);
+ document.getElementById('studentFileNames').textContent=names.join(' · ');
+ const s=document.getElementById('ocrStatus');
+ if(names.length){
+   s.innerHTML='<b>✓ 作文文件已上传</b><br><span class="note">文件已经进入评阅流程。不过此 HTML 原型尚未连接 AI 手写识别服务，因此目前不会自动生成识别文字。正式版接入 AI 后，这一步会自动完成。</span>';
+   s.style.background='#eef9f3'; s.style.borderColor='#b9dfca';
+ } else {
+   s.innerHTML='<b>尚未进行文字识别</b>';
+ }
 };
 
 const bands=[
- ['等级一（上）','17–20'],['等级二（中上）','13–16'],['等级三（中）','9–12'],['等级四（中下）','5–8'],['等级五（下）','1–4']
+ ['等级一（上）','内容 17–20｜语文 17–20',17,20],
+ ['等级二（中上）','内容 13–16｜语文 13–16',13,16],
+ ['等级三（中）','内容 9–12｜语文 9–12',9,12],
+ ['等级四（中下）','内容 5–8｜语文 5–8',5,8],
+ ['等级五（下）','内容 1–4｜语文 1–4',1,4]
 ];
 
 function key(level,slot){return `anchor_${level}_${slot}`;}
@@ -185,8 +204,8 @@ function renderAnchors(){
        <input id="${id}_file" type="file" accept=".jpg,.jpeg,.png,.pdf">
        <div id="${id}_name" class="fileline">${saved.name||'尚未上传'}</div>
        <div class="marks">
-         <input id="${id}_c" type="text" inputmode="numeric" maxlength="2" placeholder="内容 /20" value="${saved.content||''}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,2)">
-         <input id="${id}_l" type="text" inputmode="numeric" maxlength="2" placeholder="语文 /20" value="${saved.language||''}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,2)">
+         <input id="${id}_c" type="text" inputmode="numeric" maxlength="2" placeholder="内容 ${b[2]}–${b[3]}" value="${saved.content||''}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,2)">
+         <input id="${id}_l" type="text" inputmode="numeric" maxlength="2" placeholder="语文 ${b[2]}–${b[3]}" value="${saved.language||''}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,2)">
        </div>
        <div class="actions">
          <button type="button" class="secondary" id="${id}_preview">打开样本</button>
@@ -209,7 +228,7 @@ function renderAnchors(){
        document.getElementById(`${id}_save`).onclick=()=>{
          const c=Number(document.getElementById(`${id}_c`).value);
          const l=Number(document.getElementById(`${id}_l`).value);
-         if(!Number.isInteger(c)||c<1||c>20||!Number.isInteger(l)||l<1||l>20){alert('请输入 1–20 的内容分和语文分。');return;}
+         if(!Number.isInteger(c)||c<b[2]||c>b[3]||!Number.isInteger(l)||l<b[2]||l>b[3]){alert(`这个等级的内容分和语文分都必须在 ${b[2]}–${b[3]} 分之间。`);return;}
          const name=document.getElementById(`${id}_name`).textContent;
          localStorage.setItem(metaKey(level,slot),JSON.stringify({name:name==='尚未上传'?'':name,content:c,language:l}));
          document.getElementById(`${id}_status`).textContent=`✓ 已保存 ${c} + ${l} = ${c+l}/40`;
