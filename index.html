@@ -1,299 +1,246 @@
 <!doctype html>
 <html lang="zh-SG">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>P6 华文写作智能评阅工具</title>
 <style>
-:root{--blue:#2457a6;--light:#eef5ff;--ink:#183153;--line:#d8e2ef;--green:#21865a;--amber:#a96800}
-*{box-sizing:border-box} body{margin:0;font-family:"Microsoft YaHei","Noto Sans SC",Arial,sans-serif;background:#f4f7fb;color:#24364b}
-header{background:linear-gradient(135deg,#173f7a,#3475c5);color:white;padding:24px 34px}
+:root{--blue:#2457a6;--blue2:#173f7a;--light:#eef5ff;--line:#d8e2ef;--green:#21865a;--ink:#24364b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei","Noto Sans SC",Arial,sans-serif;background:#f4f7fb;color:var(--ink)}
+header{background:linear-gradient(135deg,var(--blue2),#3475c5);color:#fff;padding:24px 32px}
 header h1{margin:0;font-size:28px} header p{margin:6px 0 0;opacity:.9}
-.wrap{max-width:1400px;margin:22px auto;padding:0 20px}
-.toolbar,.card{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 16px #2342a00d}
-.toolbar{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:16px;margin-bottom:18px}
-label{font-size:12px;font-weight:700;color:#64748b;display:block;margin-bottom:5px}
-select,input,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;font:inherit}
+.wrap{max-width:1450px;margin:20px auto;padding:0 18px}
+.toolbar,.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 16px #2342a00d}
+.toolbar{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:15px;margin-bottom:18px}
+label{display:block;font-size:12px;font-weight:800;color:#64748b;margin-bottom:5px}
+select,input,textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit;color:#1f2937}
+input:focus,textarea:focus,select:focus{outline:2px solid #b8d4ff;border-color:#6ea3e6}
 .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
-.card{padding:18px;margin-bottom:18px}.card h2{font-size:18px;color:var(--ink);margin:0 0 14px}
-.upload{border:2px dashed #9db8dc;border-radius:12px;padding:38px 20px;text-align:center;background:#f8fbff}
-.upload b{display:block;font-size:18px;color:var(--blue);margin-bottom:7px}
-button{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
-.primary{background:var(--blue);color:#fff}.secondary{background:#e8f0fb;color:var(--blue)}
-.rubric{display:grid;grid-template-columns:90px repeat(5,1fr);font-size:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.rubric div{padding:9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.rubric .head{background:#edf4fc;font-weight:700;color:#294d7d}.rubric .row{font-weight:700}
-.scores{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.score{background:var(--light);border-radius:10px;padding:14px;text-align:center}
-.score strong{display:block;font-size:28px;color:var(--blue)}.total{background:#eaf8f1}.total strong{color:var(--green)}
-.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff1d6;color:var(--amber);font-size:12px;font-weight:700}
-.tabs{display:flex;gap:7px;margin-bottom:12px}.tabs button{background:#edf2f7;color:#526477}.tabs .on{background:var(--blue);color:white}
-.feedback{background:#f8fafc;border-left:4px solid var(--blue);padding:12px;border-radius:7px;line-height:1.65}
-.anchor{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.anchor-card{background:#f8fbff;border:1px solid #d8e5f3;border-radius:11px;padding:10px;min-width:0}
-.anchor-card h3{margin:0 0 8px;font-size:14px;color:#294d7d;text-align:center}
-.anchor-slot{border:1px dashed #a8bfd9;border-radius:9px;padding:9px;margin-top:8px;background:white}
-.anchor-slot .slot-title{font-size:12px;font-weight:800;color:#425a78;margin-bottom:6px}
-.anchor-slot .file-name{font-size:11px;color:#64748b;word-break:break-all;min-height:28px}
-.anchor-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.anchor-actions button{padding:6px 8px;font-size:11px}
-.anchor-score{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
-.anchor-score input{padding:6px;font-size:12px}
-.anchor-status{font-size:10px;color:#21865a;font-weight:700;margin-top:5px}
-
-.note{font-size:12px;color:#64748b;line-height:1.5}.footer{text-align:center;color:#8190a5;font-size:12px;padding:14px}
-.identity{background:#f8fbff;border:1px solid #d8e8fb;border-radius:12px;padding:12px;margin-bottom:18px;font-size:13px}
-.identity strong{color:#173f7a}
-@media(max-width:1050px){.toolbar{grid-template-columns:1fr 1fr}}
-@media(max-width:900px){.grid,.toolbar{grid-template-columns:1fr}.rubric{overflow:auto}.anchor{grid-template-columns:1fr 1fr}}
-</style></head>
+.card{padding:17px;margin-bottom:18px} .card h2{font-size:18px;margin:0 0 12px;color:#183153}
+.note{font-size:12px;color:#64748b;line-height:1.5}
+.upload{border:2px dashed #9db8dc;border-radius:12px;padding:28px 18px;background:#f8fbff;text-align:center}
+button{border:0;border-radius:8px;padding:9px 12px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);color:#fff} .secondary{background:#e8f0fb;color:var(--blue)} .danger{background:#fdecec;color:#a33}
+.anchor-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.band{border:1px solid #dbe6f2;border-radius:11px;padding:9px;background:#f8fbff}
+.band h3{margin:0;text-align:center;font-size:13px;color:#294d7d}
+.slot{margin-top:8px;border:1px solid #c9d7e7;border-radius:9px;background:#fff;padding:8px}
+.slot-title{font-weight:800;font-size:12px;margin-bottom:5px}
+.fileline{font-size:11px;color:#64748b;min-height:30px;word-break:break-all}
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.marks input{padding:7px;font-size:12px}
+.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px} .actions button{font-size:11px;padding:6px 8px}
+.status{font-size:11px;color:var(--green);font-weight:800;margin-top:5px;min-height:16px}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.score{background:var(--light);padding:14px;border-radius:10px;text-align:center} .score strong{display:block;font-size:29px;color:var(--blue)}
+.score.total{background:#eaf8f1} .score.total strong{color:var(--green)}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;flex-wrap:wrap} .tabs button{background:#edf2f7;color:#526477} .tabs button.active{background:var(--blue);color:#fff}
+.panel{background:#f8fafc;border-left:4px solid var(--blue);padding:13px;border-radius:7px;line-height:1.65;min-height:150px}
+.ai-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.identity{background:#f8fbff;border:1px solid #d8e8fb;border-radius:10px;padding:10px;margin-bottom:18px;font-size:13px}
+.rubric{display:grid;grid-template-columns:85px repeat(5,1fr);font-size:11px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.rubric div{padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)} .rubric .head{background:#edf4fc;font-weight:800}
+@media(max-width:1100px){.toolbar{grid-template-columns:1fr 1fr} .anchor-grid{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:850px){.grid,.toolbar{grid-template-columns:1fr} .anchor-grid{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
 <header><h1>✍️ 华文写作智能评阅工具</h1><p>Chinese Composition Intelligent Marking Tool · Primary 6</p></header>
 <div class="wrap">
 
 <div class="toolbar">
-<div><label>FORM CLASS</label><select id="form"><option value="">— Select Form Class —</option></select></div>
-<div><label>MT CLASS</label><select id="mt" disabled><option value="">— Select MT Class —</option></select></div>
-<div><label>NAME</label><select id="student" disabled><option value="">— Select Student —</option></select></div>
-<div><label>SUBJECT TEACHER</label><select id="teacher"><option value="">— Select Subject Teacher —</option></select></div>
+<div><label>FORM CLASS</label><select id="form"><option value="">— Select —</option></select></div>
+<div><label>MT CLASS</label><select id="mt" disabled><option value="">— Select —</option></select></div>
+<div><label>NAME</label><select id="student" disabled><option value="">— Select —</option></select></div>
+<div><label>SUBJECT TEACHER</label><select id="teacher"><option value="">— Select —</option></select></div>
 <div><label>作文题目 COMPOSITION</label><input id="topic" placeholder="输入作文题目"></div>
 </div>
 
-<div class="identity" id="identity">
-<strong>当前学生：</strong> 尚未选择 &nbsp; | &nbsp; <strong>任课老师：</strong> 尚未选择
-</div>
+<div class="identity" id="identity"><b>当前学生：</b>尚未选择</div>
 
 <div class="grid">
 <section>
 <div class="card"><h2>① 上传学生作文</h2>
-<div class="upload"><b>📄 上传手写作文</b><span>JPG / PNG / PDF · 可上传多页</span><br><br>
-<input id="file" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple>
-<p class="note">原型版：此页面展示完整评阅流程。接入 AI 后，将自动识别手写华文并进行评分。</p></div></div>
+<div class="upload">
+<b>📄 上传手写作文</b><br><span class="note">JPG / PNG / PDF，可多页</span><br><br>
+<input id="studentFiles" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple>
+<div id="studentFileNames" class="note" style="margin-top:8px"></div>
+</div></div>
 
 <div class="card"><h2>② 文字识别 · Teacher Verification</h2>
-<textarea rows="12" placeholder="AI 识别出的学生作文会显示在这里。老师可在评分前修正识别错误……"></textarea>
-<div style="margin-top:10px;display:flex;gap:8px"><button class="secondary">重新识别</button><button class="primary" onclick="demo()">✓ 确认文字并智能评阅</button></div>
+<textarea id="ocrText" rows="11" placeholder="AI 识别出的作文会显示在这里。原型版可先直接粘贴文字测试评分流程。"></textarea>
 </div>
 
-<div class="card"><h2>评分标准 · P6 Writing Rubric</h2>
+<div class="card"><h2>P6 写作评分标准</h2>
 <div class="rubric">
-<div class="head">项目</div><div class="head">等级一 上<br>17–20</div><div class="head">等级二 中上<br>13–16</div><div class="head">等级三 中<br>9–12</div><div class="head">等级四 中下<br>5–8</div><div class="head">等级五 下<br>1–4</div>
-<div class="row">内容<br>20分</div><div>充实、切合题旨、生动</div><div>相当充实；绝大部分切题；相当生动</div><div>还算充实、切题、生动</div><div>内容不足；不大切题；空洞</div><div>非常不足；不切题；杂乱</div>
-<div class="row">语文<br>20分</div><div>语句通顺；句式多样；词汇丰富；结构严谨</div><div>绝大部分通顺；句式有变化；词汇相当丰富</div><div>还算通顺；句式变化少；词汇有限</div><div>欠通顺；句式无变化；词汇贫乏</div><div>完全不通顺；结构不完整；词汇非常贫乏</div>
+<div class="head">项目</div><div class="head">一（上）<br>17–20</div><div class="head">二（中上）<br>13–16</div><div class="head">三（中）<br>9–12</div><div class="head">四（中下）<br>5–8</div><div class="head">五（下）<br>1–4</div>
+<div><b>内容</b></div><div>充实、切题、生动</div><div>相当充实；绝大部分切题；相当生动</div><div>还算充实、切题、生动</div><div>不足；不大切题；空洞</div><div>非常不足；不切题；杂乱</div>
+<div><b>语文</b></div><div>通顺；句式多样；词汇丰富；结构严谨</div><div>绝大部分通顺；句式有变化；词汇相当丰富</div><div>还算通顺；句式变化少；词汇有限</div><div>欠通顺；句式无变化；词汇贫乏</div><div>完全不通顺；结构不完整；词汇非常贫乏</div>
 </div></div>
 </section>
 
 <section>
-<div class="card"><h2>③ 标准化参考作文 · Anchor Scripts</h2>
-<p class="note">每个等级可上传 2 篇经标准化后确认的作文。支持 JPG / PNG / PDF。请同时填入该样本的内容分与语文分；文件会保存在本浏览器中。</p>
-<div class="anchor" id="anchorGrid"></div>
+<div class="card">
+<h2>③ 标准化参考作文 · Anchor Scripts</h2>
+<p class="note">每个等级 2 篇。上传后即可直接输入内容分和语文分。此原型会在当前浏览器分页期间保留文件；分数与文件名则保存到浏览器。</p>
+<div id="anchorGrid" class="anchor-grid"></div>
 </div>
 
-<div class="card"><h2>④ AI 建议评分 <span class="badge">需教师确认</span></h2>
-<div class="scores"><div class="score">内容<strong id="c">—</strong>/ 20</div><div class="score">语文<strong id="l">—</strong>/ 20</div><div class="score total">总分<strong id="t">—</strong>/ 40</div></div>
-<div id="result" style="display:none">
-<div class="tabs" style="margin-top:16px"><button class="on">评分依据</button><button>错误分析</button><button>教学建议</button></div>
-<div class="feedback"><b>AI 评分依据（示范）</b><br>内容发展完整，主要情节切合题旨，并有一定的动作与感受描写。与等级二参考样本较接近，但部分情节仍可进一步展开。<br><br>
-<b>语文表现</b><br>大部分语句通顺，句式有一定变化；词汇使用基本准确。结构和段落清楚，但仍有少量错别字及标点问题。</div>
-</div></div>
-
-<div class="card"><h2>⑤ 教师最终评分</h2>
-<div class="scores"><div><label>内容 CONTENT /20</label><input type="number" min="1" max="20" id="fc"></div><div><label>语文 LANGUAGE /20</label><input type="number" min="1" max="20" id="fl"></div><div><label>最终总分 FINAL /40</label><input id="ft" readonly></div></div>
-<br><label>教师评语 FEEDBACK</label><textarea rows="5" placeholder="AI 可先生成评语，老师可修改后确认。"></textarea>
-<div style="margin-top:10px"><button class="primary">✓ 确认并保存成绩</button> <button class="secondary">打印评阅报告</button></div>
+<div class="card">
+<h2>④ AI 建议评分</h2>
+<div class="scores">
+<div class="score">内容<strong id="aiContent">—</strong>/20</div>
+<div class="score">语文<strong id="aiLanguage">—</strong>/20</div>
+<div class="score total">总分<strong id="aiTotal">—</strong>/40</div>
 </div>
-</section></div>
-<div class="footer">Prototype · Teacher remains the final marker · AI scores are recommendations only.</div>
+<div class="ai-actions">
+<button class="primary" id="demoBtn">✨ Generate Demo AI Marking</button>
+<button class="secondary" id="clearAiBtn">清除结果</button>
+</div>
+<div class="tabs">
+<button class="active" data-tab="reason">评分依据</button>
+<button data-tab="errors">错误分析</button>
+<button data-tab="teaching">教学建议</button>
+</div>
+<div class="panel" id="aiPanel">点击上方 <b>Generate Demo AI Marking</b> 查看互动示范。真正的自动评分将在接入 AI 后启用。</div>
+</div>
+
+<div class="card">
+<h2>⑤ 教师最终评分</h2>
+<div class="scores">
+<div><label>内容 CONTENT /20</label><input id="finalContent" type="number" min="1" max="20"></div>
+<div><label>语文 LANGUAGE /20</label><input id="finalLanguage" type="number" min="1" max="20"></div>
+<div><label>最终总分 FINAL /40</label><input id="finalTotal" readonly></div>
+</div><br>
+<label>教师评语 FEEDBACK</label>
+<textarea id="feedback" rows="5" placeholder="老师可修改最终评语"></textarea>
+</div>
+</section>
+</div>
 </div>
 
 <script>
-const roster = [{"form": "P6-C", "mt": "6CL1", "name": "ANG LI XIN"}, {"form": "P6-C", "mt": "6CL1", "name": "GABRIEL TEI KAI JEI"}, {"form": "P6-C", "mt": "6CL1", "name": "IAN LIM YUXIANG"}, {"form": "P6-C", "mt": "6CL1", "name": "KISHEN PRABHURAM"}, {"form": "P6-C", "mt": "6CL1", "name": "LEE JIA HAO HAYDEN"}, {"form": "P6-C", "mt": "6CL1", "name": "LOW ZI XUAN, YUNA"}, {"form": "P6-C", "mt": "6CL1", "name": "ONG JUN YU, ZAC"}, {"form": "P6-C", "mt": "6CL1", "name": "TAN YU XUAN ANNA"}, {"form": "P6-E", "mt": "6CL1", "name": "CHENG CHEN ZHI JACE"}, {"form": "P6-E", "mt": "6CL1", "name": "HO YAN YAN GRETA"}, {"form": "P6-E", "mt": "6CL1", "name": "JAMES CHUA ZHENG HENG"}, {"form": "P6-E", "mt": "6CL1", "name": "KIM E JOON"}, {"form": "P6-E", "mt": "6CL1", "name": "LOH JIA LER, CHARLOTTE"}, {"form": "P6-E", "mt": "6CL1", "name": "NEW HE XUAN"}, {"form": "P6-E", "mt": "6CL1", "name": "WEE WAN TING, ADELE"}, {"form": "P6-E", "mt": "6CL1", "name": "WONG ZHUO YI, AIDAN"}, {"form": "P6-E", "mt": "6CL1", "name": "YEO YU REN HENRIC"}, {"form": "P6-E", "mt": "6CL1", "name": "YNEZ TOH"}, {"form": "P6-H", "mt": "6CL1", "name": "SHERNICE SOH"}, {"form": "P6-I", "mt": "6CL1", "name": "COLIN CHUA ZHEN YU"}, {"form": "P6-I", "mt": "6CL1", "name": "OLIVIA LIU YUECHEN"}, {"form": "P6-O", "mt": "6CL1", "name": "CHOH ZI EN REAGAN"}, {"form": "P6-O", "mt": "6CL1", "name": "EZRA LIM HONG EN"}, {"form": "P6-O", "mt": "6CL1", "name": "HANNAH GRACE CHEW"}, {"form": "P6-O", "mt": "6CL1", "name": "JARED JAMES SEAH"}, {"form": "P6-O", "mt": "6CL1", "name": "KWA CHANG RUI SETH"}, {"form": "P6-O", "mt": "6CL1", "name": "LIM ZHI EN ZION"}, {"form": "P6-O", "mt": "6CL1", "name": "SAMUEL CHEN SHIZHE"}, {"form": "P6-O", "mt": "6CL1", "name": "TAY SI YI"}, {"form": "P6-O", "mt": "6CL1", "name": "TAY ZHI XUAN"}, {"form": "P6-O", "mt": "6CL1", "name": "YEO EN YU IZAC"}, {"form": "P6-O", "mt": "6CL1", "name": "ZESELLE LIM YI XUAN"}, {"form": "P6-RS", "mt": "6CL1", "name": "LEE WEN XUAN JOLYNNE"}, {"form": "P6-RS", "mt": "6CL1", "name": "OLIVIA TAN JOR YEN"}, {"form": "P6-RS", "mt": "6CL1", "name": "SUMMER AW MIN LE"}, {"form": "P6-RS", "mt": "6CL1", "name": "WANG BOREN"}, {"form": "P6-C", "mt": "6CL2", "name": "EU WEN JIE, AYDEN"}, {"form": "P6-C", "mt": "6CL2", "name": "HENG KAISHEN TOBY"}, {"form": "P6-C", "mt": "6CL2", "name": "HUDSON DING ZIYANG"}, {"form": "P6-C", "mt": "6CL2", "name": "JACOB ARCHELAUS HOO"}, {"form": "P6-C", "mt": "6CL2", "name": "LEE SHIWEN TYLER"}, {"form": "P6-C", "mt": "6CL2", "name": "LOH QI EN, ZAYNE"}, {"form": "P6-E", "mt": "6CL2", "name": "ADA CHANG YA DAN"}, {"form": "P6-E", "mt": "6CL2", "name": "HAYDEN GUAN JUN YI"}, {"form": "P6-E", "mt": "6CL2", "name": "JAKE HUANG JUNHAO"}, {"form": "P6-E", "mt": "6CL2", "name": "KEEVE HOO ZHI XIANG"}, {"form": "P6-E", "mt": "6CL2", "name": "LEE JIAN EN, ETHAN"}, {"form": "P6-E", "mt": "6CL2", "name": "TEO KAI SIM KYNISCA"}, {"form": "P6-E", "mt": "6CL2", "name": "TEO YU TZE"}, {"form": "P6-E", "mt": "6CL2", "name": "VIVIAN SO XIN YA"}, {"form": "P6-E", "mt": "6CL2", "name": "WONG LOK SZE"}, {"form": "P6-E", "mt": "6CL2", "name": "WONG WEI HENG DARIUS"}, {"form": "P6-E", "mt": "6CL2", "name": "YEO JIA QI, TRISTON"}, {"form": "P6-E", "mt": "6CL2", "name": "YEO ZANN"}, {"form": "P6-H", "mt": "6CL2", "name": "AUDREY CHEE JIA YU"}, {"form": "P6-H", "mt": "6CL2", "name": "QUAN KAIMI"}, {"form": "P6-I", "mt": "6CL2", "name": "DAVIEN LIM YONG ZHI"}, {"form": "P6-I", "mt": "6CL2", "name": "ZHANG RUI'EN, REESE"}, {"form": "P6-O", "mt": "6CL2", "name": "CHNG HAO YANG RYDER"}, {"form": "P6-O", "mt": "6CL2", "name": "CHONG KAH HAY"}, {"form": "P6-O", "mt": "6CL2", "name": "CYRUS LAW TIAK HONG"}, {"form": "P6-O", "mt": "6CL2", "name": "GERALD MA JIAJUN"}, {"form": "P6-O", "mt": "6CL2", "name": "GIOXANDER SURYADI"}, {"form": "P6-O", "mt": "6CL2", "name": "HU ZIXUAN"}, {"form": "P6-O", "mt": "6CL2", "name": "KHOO YI ERN ANNA"}, {"form": "P6-O", "mt": "6CL2", "name": "LIM ZHI YU"}, {"form": "P6-O", "mt": "6CL2", "name": "LOW YONG LE"}, {"form": "P6-O", "mt": "6CL2", "name": "OKKAR MINN AUNG"}, {"form": "P6-O", "mt": "6CL2", "name": "SEETOH REY"}, {"form": "P6-O", "mt": "6CL2", "name": "TAK FEI SUEN"}, {"form": "P6-RS", "mt": "6CL2", "name": "GOH ZIHAO, EVAN"}, {"form": "P6-RS", "mt": "6CL2", "name": "LOH ZHI EN REANNA"}, {"form": "P6-E", "mt": "6CL3", "name": "ABBY WONG"}, {"form": "P6-E", "mt": "6CL3", "name": "KELSEY LEE JIA EN"}, {"form": "P6-E", "mt": "6CL3", "name": "LUCIUS CHAN JEUN YU"}, {"form": "P6-E", "mt": "6CL3", "name": "PHYO MIN HAN"}, {"form": "P6-E", "mt": "6CL3", "name": "SARAH QUAH"}, {"form": "P6-E", "mt": "6CL3", "name": "TING YU LE CAIUS"}, {"form": "P6-E", "mt": "6CL3", "name": "WILLIAM LAY XUAN YU"}, {"form": "P6-H", "mt": "6CL3", "name": "AW YA QING"}, {"form": "P6-H", "mt": "6CL3", "name": "CHANG KAI QI"}, {"form": "P6-H", "mt": "6CL3", "name": "CHUA ZE REI"}, {"form": "P6-H", "mt": "6CL3", "name": "HAYLISS LOH YOU XUAN"}, {"form": "P6-H", "mt": "6CL3", "name": "JAYLLEN XU JIEREN"}, {"form": "P6-H", "mt": "6CL3", "name": "NEO TIN PHONG"}, {"form": "P6-H", "mt": "6CL3", "name": "SOON YU ZE, AYDEN"}, {"form": "P6-H", "mt": "6CL3", "name": "TAN TIAN JIE"}, {"form": "P6-H", "mt": "6CL3", "name": "TAY ZHE YI JAVIER (ZHENG ZHEYI)"}, {"form": "P6-I", "mt": "6CL3", "name": "ARISSA LIM JIA XIN"}, {"form": "P6-O", "mt": "6CL3", "name": "HAN YUCHOU EANN"}, {"form": "P6-O", "mt": "6CL3", "name": "PEK SHENG LI, KAISER"}, {"form": "P6-RS", "mt": "6CL3", "name": "ASHER YAP ZI JING"}, {"form": "P6-RS", "mt": "6CL3", "name": "CAEDES SHUE XUE YI"}, {"form": "P6-RS", "mt": "6CL3", "name": "HANSEL FANG QUANLE"}, {"form": "P6-RS", "mt": "6CL3", "name": "JOAB TEO"}, {"form": "P6-RS", "mt": "6CL3", "name": "LIM YUEHAN ZAC"}, {"form": "P6-RS", "mt": "6CL3", "name": "PHOEBE TAN JIA XUAN"}, {"form": "P6-RS", "mt": "6CL3", "name": "WEE YIN XIANG SEAN"}, {"form": "P6-C", "mt": "6CL4", "name": "ADABEL CHIA YI XUAN"}, {"form": "P6-C", "mt": "6CL4", "name": "ALEXANDER GOH YU CHEN"}, {"form": "P6-C", "mt": "6CL4", "name": "ANGEL TING SHENG YEE"}, {"form": "P6-C", "mt": "6CL4", "name": "LEE JUN XI, ZAVIER"}, {"form": "P6-C", "mt": "6CL4", "name": "LEON TAN CHEE HEE"}, {"form": "P6-C", "mt": "6CL4", "name": "LIM JUN YI XAVIER"}, {"form": "P6-C", "mt": "6CL4", "name": "MIKAELA TAN YE XUAN"}, {"form": "P6-C", "mt": "6CL4", "name": "NG XIN JUN EVAN"}, {"form": "P6-C", "mt": "6CL4", "name": "RYWIN LOH ZI YANG"}, {"form": "P6-I", "mt": "6CL4", "name": "ANG YIK THENG AYDEN"}, {"form": "P6-I", "mt": "6CL4", "name": "ANNALYNN HENSA EN TING"}, {"form": "P6-I", "mt": "6CL4", "name": "CHEW WEN JIE, EVAN JARED"}, {"form": "P6-I", "mt": "6CL4", "name": "EDEN CHOE SHANG BIN"}, {"form": "P6-I", "mt": "6CL4", "name": "JULIAN PANG JING EN"}, {"form": "P6-I", "mt": "6CL4", "name": "KINGSLEY LIM MIN HAO"}, {"form": "P6-I", "mt": "6CL4", "name": "KRISTIAN LEE NGOK CUNG"}, {"form": "P6-I", "mt": "6CL4", "name": "LEE MING JUN"}, {"form": "P6-I", "mt": "6CL4", "name": "LI JUN RUI"}, {"form": "P6-I", "mt": "6CL4", "name": "LIM ZHI YU LEANNE"}, {"form": "P6-I", "mt": "6CL4", "name": "MEREDITH LINDA YAN YING SCHULZ JA"}, {"form": "P6-I", "mt": "6CL4", "name": "ONG XUAN LE, VIENNA"}, {"form": "P6-I", "mt": "6CL4", "name": "SIM YING EN CHARLOTTE"}, {"form": "P6-O", "mt": "6CL4", "name": "KAMALANATHAN SOPHIA"}, {"form": "P6-O", "mt": "6CL4", "name": "YU-LI ELIZABETH HUNTER"}, {"form": "P6-RS", "mt": "6CL4", "name": "ELTON AI YUCHENG"}, {"form": "P6-RS", "mt": "6CL4", "name": "TAY YI LIN"}, {"form": "P6-RS", "mt": "6CL4", "name": "YEO YI XIN"}, {"form": "P6-RS", "mt": "6CL4", "name": "YU MING LE EDWARD"}, {"form": "P6-C", "mt": "6CL5", "name": "ABEL TOW WEE"}, {"form": "P6-C", "mt": "6CL5", "name": "AXELLE AVERILLIAN LIM"}, {"form": "P6-E", "mt": "6CL5", "name": "ELIZABETH TAN YU EN"}, {"form": "P6-H", "mt": "6CL5", "name": "GOH HAO ADEN"}, {"form": "P6-H", "mt": "6CL5", "name": "JAMIE PUTRI SIM"}, {"form": "P6-H", "mt": "6CL5", "name": "SAMUEL CHANG JIA RUI"}, {"form": "P6-H", "mt": "6CL5", "name": "THUN THANDA HTET @ TIFFANY"}, {"form": "P6-H", "mt": "6CL5", "name": "TRISTAN LOW KAI WEI"}, {"form": "P6-I", "mt": "6CL5", "name": "LEONG JIA XUAN, CARA"}, {"form": "P6-I", "mt": "6CL5", "name": "YONG SI NING REINA"}, {"form": "P6-RS", "mt": "6CL5", "name": "CARIS SEAH YU EN"}, {"form": "P6-C", "mt": "6CL6", "name": "ELIZABETH HUI"}, {"form": "P6-C", "mt": "6CL6", "name": "LAU KAI MING"}, {"form": "P6-C", "mt": "6CL6", "name": "LAVINA NGOR"}, {"form": "P6-C", "mt": "6CL6", "name": "PAN RUIYANG"}, {"form": "P6-C", "mt": "6CL6", "name": "SNG ZHE YANG"}, {"form": "P6-C", "mt": "6CL6", "name": "SOO WEN XUAN"}, {"form": "P6-C", "mt": "6CL6", "name": "TAK HEI TUNG"}, {"form": "P6-C", "mt": "6CL6", "name": "TAN YI XUAN KAYLA"}, {"form": "P6-C", "mt": "6CL6", "name": "THAM KAH HEY"}, {"form": "P6-C", "mt": "6CL6", "name": "TING KAI JUN CADEN"}, {"form": "P6-C", "mt": "6CL6", "name": "TONG PEI XUAN CHLOE"}, {"form": "P6-E", "mt": "6CL6", "name": "HUANG ZHONG LEO"}, {"form": "P6-E", "mt": "6CL6", "name": "LIM YU QIAN EVAN"}, {"form": "P6-E", "mt": "6CL6", "name": "LUCAS LOKE YING ZAK"}, {"form": "P6-E", "mt": "6CL6", "name": "NG RUI ZHAO"}, {"form": "P6-E", "mt": "6CL6", "name": "TAN CALLIE JINXIN"}, {"form": "P6-I", "mt": "6CL6", "name": "QUEK WANTING FELICIA"}, {"form": "P6-O", "mt": "6CL6", "name": "ERIC BORTOLI MACHADO"}, {"form": "P6-O", "mt": "6CL6", "name": "JOSIAH WONG TIN NOK"}, {"form": "P6-O", "mt": "6CL6", "name": "LEE KAI QI ZOEY"}, {"form": "P6-O", "mt": "6CL6", "name": "LOW RUI TENG"}, {"form": "P6-O", "mt": "6CL6", "name": "MARCUS TAY ZHE YU"}, {"form": "P6-O", "mt": "6CL6", "name": "SONG KANGRUI JEFFREY"}, {"form": "P6-O", "mt": "6CL6", "name": "TANG YISHAN"}, {"form": "P6-O", "mt": "6CL6", "name": "WEI LIXING WILLIAM"}, {"form": "P6-O", "mt": "6CL6", "name": "WONG HOI HAN, ELSA"}];
-const teachers = ["CHEN JINGJING", "CHIA AI TIAN", "CHONG SHI YAN", "DONG JINGJING", "FOO SIEW YEE", "HAO XIAOXING", "HU YULAN", "HUANG YAO TIAN", "LIM LEE CHOON", "LIN YUSHI", "PENG YUANZHEN", "POH YEU PEI", "SU WAN JU", "TAN HUI JUAI", "TEY SIEW LENG", "YEO WEE KIANG", "ZHENG LIDAN"];
+const roster=[{"form": "P6-C", "mt": "6CL1", "name": "ANG LI XIN"}, {"form": "P6-C", "mt": "6CL1", "name": "GABRIEL TEI KAI JEI"}, {"form": "P6-C", "mt": "6CL1", "name": "IAN LIM YUXIANG"}, {"form": "P6-C", "mt": "6CL1", "name": "KISHEN PRABHURAM"}, {"form": "P6-C", "mt": "6CL1", "name": "LEE JIA HAO HAYDEN"}, {"form": "P6-C", "mt": "6CL1", "name": "LOW ZI XUAN, YUNA"}, {"form": "P6-C", "mt": "6CL1", "name": "ONG JUN YU, ZAC"}, {"form": "P6-C", "mt": "6CL1", "name": "TAN YU XUAN ANNA"}, {"form": "P6-E", "mt": "6CL1", "name": "CHENG CHEN ZHI JACE"}, {"form": "P6-E", "mt": "6CL1", "name": "HO YAN YAN GRETA"}, {"form": "P6-E", "mt": "6CL1", "name": "JAMES CHUA ZHENG HENG"}, {"form": "P6-E", "mt": "6CL1", "name": "KIM E JOON"}, {"form": "P6-E", "mt": "6CL1", "name": "LOH JIA LER, CHARLOTTE"}, {"form": "P6-E", "mt": "6CL1", "name": "NEW HE XUAN"}, {"form": "P6-E", "mt": "6CL1", "name": "WEE WAN TING, ADELE"}, {"form": "P6-E", "mt": "6CL1", "name": "WONG ZHUO YI, AIDAN"}, {"form": "P6-E", "mt": "6CL1", "name": "YEO YU REN HENRIC"}, {"form": "P6-E", "mt": "6CL1", "name": "YNEZ TOH"}, {"form": "P6-H", "mt": "6CL1", "name": "SHERNICE SOH"}, {"form": "P6-I", "mt": "6CL1", "name": "COLIN CHUA ZHEN YU"}, {"form": "P6-I", "mt": "6CL1", "name": "OLIVIA LIU YUECHEN"}, {"form": "P6-O", "mt": "6CL1", "name": "CHOH ZI EN REAGAN"}, {"form": "P6-O", "mt": "6CL1", "name": "EZRA LIM HONG EN"}, {"form": "P6-O", "mt": "6CL1", "name": "HANNAH GRACE CHEW"}, {"form": "P6-O", "mt": "6CL1", "name": "JARED JAMES SEAH"}, {"form": "P6-O", "mt": "6CL1", "name": "KWA CHANG RUI SETH"}, {"form": "P6-O", "mt": "6CL1", "name": "LIM ZHI EN ZION"}, {"form": "P6-O", "mt": "6CL1", "name": "SAMUEL CHEN SHIZHE"}, {"form": "P6-O", "mt": "6CL1", "name": "TAY SI YI"}, {"form": "P6-O", "mt": "6CL1", "name": "TAY ZHI XUAN"}, {"form": "P6-O", "mt": "6CL1", "name": "YEO EN YU IZAC"}, {"form": "P6-O", "mt": "6CL1", "name": "ZESELLE LIM YI XUAN"}, {"form": "P6-RS", "mt": "6CL1", "name": "LEE WEN XUAN JOLYNNE"}, {"form": "P6-RS", "mt": "6CL1", "name": "OLIVIA TAN JOR YEN"}, {"form": "P6-RS", "mt": "6CL1", "name": "SUMMER AW MIN LE"}, {"form": "P6-RS", "mt": "6CL1", "name": "WANG BOREN"}, {"form": "P6-C", "mt": "6CL2", "name": "EU WEN JIE, AYDEN"}, {"form": "P6-C", "mt": "6CL2", "name": "HENG KAISHEN TOBY"}, {"form": "P6-C", "mt": "6CL2", "name": "HUDSON DING ZIYANG"}, {"form": "P6-C", "mt": "6CL2", "name": "JACOB ARCHELAUS HOO"}, {"form": "P6-C", "mt": "6CL2", "name": "LEE SHIWEN TYLER"}, {"form": "P6-C", "mt": "6CL2", "name": "LOH QI EN, ZAYNE"}, {"form": "P6-E", "mt": "6CL2", "name": "ADA CHANG YA DAN"}, {"form": "P6-E", "mt": "6CL2", "name": "HAYDEN GUAN JUN YI"}, {"form": "P6-E", "mt": "6CL2", "name": "JAKE HUANG JUNHAO"}, {"form": "P6-E", "mt": "6CL2", "name": "KEEVE HOO ZHI XIANG"}, {"form": "P6-E", "mt": "6CL2", "name": "LEE JIAN EN, ETHAN"}, {"form": "P6-E", "mt": "6CL2", "name": "TEO KAI SIM KYNISCA"}, {"form": "P6-E", "mt": "6CL2", "name": "TEO YU TZE"}, {"form": "P6-E", "mt": "6CL2", "name": "VIVIAN SO XIN YA"}, {"form": "P6-E", "mt": "6CL2", "name": "WONG LOK SZE"}, {"form": "P6-E", "mt": "6CL2", "name": "WONG WEI HENG DARIUS"}, {"form": "P6-E", "mt": "6CL2", "name": "YEO JIA QI, TRISTON"}, {"form": "P6-E", "mt": "6CL2", "name": "YEO ZANN"}, {"form": "P6-H", "mt": "6CL2", "name": "AUDREY CHEE JIA YU"}, {"form": "P6-H", "mt": "6CL2", "name": "QUAN KAIMI"}, {"form": "P6-I", "mt": "6CL2", "name": "DAVIEN LIM YONG ZHI"}, {"form": "P6-I", "mt": "6CL2", "name": "ZHANG RUI'EN, REESE"}, {"form": "P6-O", "mt": "6CL2", "name": "CHNG HAO YANG RYDER"}, {"form": "P6-O", "mt": "6CL2", "name": "CHONG KAH HAY"}, {"form": "P6-O", "mt": "6CL2", "name": "CYRUS LAW TIAK HONG"}, {"form": "P6-O", "mt": "6CL2", "name": "GERALD MA JIAJUN"}, {"form": "P6-O", "mt": "6CL2", "name": "GIOXANDER SURYADI"}, {"form": "P6-O", "mt": "6CL2", "name": "HU ZIXUAN"}, {"form": "P6-O", "mt": "6CL2", "name": "KHOO YI ERN ANNA"}, {"form": "P6-O", "mt": "6CL2", "name": "LIM ZHI YU"}, {"form": "P6-O", "mt": "6CL2", "name": "LOW YONG LE"}, {"form": "P6-O", "mt": "6CL2", "name": "OKKAR MINN AUNG"}, {"form": "P6-O", "mt": "6CL2", "name": "SEETOH REY"}, {"form": "P6-O", "mt": "6CL2", "name": "TAK FEI SUEN"}, {"form": "P6-RS", "mt": "6CL2", "name": "GOH ZIHAO, EVAN"}, {"form": "P6-RS", "mt": "6CL2", "name": "LOH ZHI EN REANNA"}, {"form": "P6-E", "mt": "6CL3", "name": "ABBY WONG"}, {"form": "P6-E", "mt": "6CL3", "name": "KELSEY LEE JIA EN"}, {"form": "P6-E", "mt": "6CL3", "name": "LUCIUS CHAN JEUN YU"}, {"form": "P6-E", "mt": "6CL3", "name": "PHYO MIN HAN"}, {"form": "P6-E", "mt": "6CL3", "name": "SARAH QUAH"}, {"form": "P6-E", "mt": "6CL3", "name": "TING YU LE CAIUS"}, {"form": "P6-E", "mt": "6CL3", "name": "WILLIAM LAY XUAN YU"}, {"form": "P6-H", "mt": "6CL3", "name": "AW YA QING"}, {"form": "P6-H", "mt": "6CL3", "name": "CHANG KAI QI"}, {"form": "P6-H", "mt": "6CL3", "name": "CHUA ZE REI"}, {"form": "P6-H", "mt": "6CL3", "name": "HAYLISS LOH YOU XUAN"}, {"form": "P6-H", "mt": "6CL3", "name": "JAYLLEN XU JIEREN"}, {"form": "P6-H", "mt": "6CL3", "name": "NEO TIN PHONG"}, {"form": "P6-H", "mt": "6CL3", "name": "SOON YU ZE, AYDEN"}, {"form": "P6-H", "mt": "6CL3", "name": "TAN TIAN JIE"}, {"form": "P6-H", "mt": "6CL3", "name": "TAY ZHE YI JAVIER (ZHENG ZHEYI)"}, {"form": "P6-I", "mt": "6CL3", "name": "ARISSA LIM JIA XIN"}, {"form": "P6-O", "mt": "6CL3", "name": "HAN YUCHOU EANN"}, {"form": "P6-O", "mt": "6CL3", "name": "PEK SHENG LI, KAISER"}, {"form": "P6-RS", "mt": "6CL3", "name": "ASHER YAP ZI JING"}, {"form": "P6-RS", "mt": "6CL3", "name": "CAEDES SHUE XUE YI"}, {"form": "P6-RS", "mt": "6CL3", "name": "HANSEL FANG QUANLE"}, {"form": "P6-RS", "mt": "6CL3", "name": "JOAB TEO"}, {"form": "P6-RS", "mt": "6CL3", "name": "LIM YUEHAN ZAC"}, {"form": "P6-RS", "mt": "6CL3", "name": "PHOEBE TAN JIA XUAN"}, {"form": "P6-RS", "mt": "6CL3", "name": "WEE YIN XIANG SEAN"}, {"form": "P6-C", "mt": "6CL4", "name": "ADABEL CHIA YI XUAN"}, {"form": "P6-C", "mt": "6CL4", "name": "ALEXANDER GOH YU CHEN"}, {"form": "P6-C", "mt": "6CL4", "name": "ANGEL TING SHENG YEE"}, {"form": "P6-C", "mt": "6CL4", "name": "LEE JUN XI, ZAVIER"}, {"form": "P6-C", "mt": "6CL4", "name": "LEON TAN CHEE HEE"}, {"form": "P6-C", "mt": "6CL4", "name": "LIM JUN YI XAVIER"}, {"form": "P6-C", "mt": "6CL4", "name": "MIKAELA TAN YE XUAN"}, {"form": "P6-C", "mt": "6CL4", "name": "NG XIN JUN EVAN"}, {"form": "P6-C", "mt": "6CL4", "name": "RYWIN LOH ZI YANG"}, {"form": "P6-I", "mt": "6CL4", "name": "ANG YIK THENG AYDEN"}, {"form": "P6-I", "mt": "6CL4", "name": "ANNALYNN HENSA EN TING"}, {"form": "P6-I", "mt": "6CL4", "name": "CHEW WEN JIE, EVAN JARED"}, {"form": "P6-I", "mt": "6CL4", "name": "EDEN CHOE SHANG BIN"}, {"form": "P6-I", "mt": "6CL4", "name": "JULIAN PANG JING EN"}, {"form": "P6-I", "mt": "6CL4", "name": "KINGSLEY LIM MIN HAO"}, {"form": "P6-I", "mt": "6CL4", "name": "KRISTIAN LEE NGOK CUNG"}, {"form": "P6-I", "mt": "6CL4", "name": "LEE MING JUN"}, {"form": "P6-I", "mt": "6CL4", "name": "LI JUN RUI"}, {"form": "P6-I", "mt": "6CL4", "name": "LIM ZHI YU LEANNE"}, {"form": "P6-I", "mt": "6CL4", "name": "MEREDITH LINDA YAN YING SCHULZ JA"}, {"form": "P6-I", "mt": "6CL4", "name": "ONG XUAN LE, VIENNA"}, {"form": "P6-I", "mt": "6CL4", "name": "SIM YING EN CHARLOTTE"}, {"form": "P6-O", "mt": "6CL4", "name": "KAMALANATHAN SOPHIA"}, {"form": "P6-O", "mt": "6CL4", "name": "YU-LI ELIZABETH HUNTER"}, {"form": "P6-RS", "mt": "6CL4", "name": "ELTON AI YUCHENG"}, {"form": "P6-RS", "mt": "6CL4", "name": "TAY YI LIN"}, {"form": "P6-RS", "mt": "6CL4", "name": "YEO YI XIN"}, {"form": "P6-RS", "mt": "6CL4", "name": "YU MING LE EDWARD"}, {"form": "P6-C", "mt": "6CL5", "name": "ABEL TOW WEE"}, {"form": "P6-C", "mt": "6CL5", "name": "AXELLE AVERILLIAN LIM"}, {"form": "P6-E", "mt": "6CL5", "name": "ELIZABETH TAN YU EN"}, {"form": "P6-H", "mt": "6CL5", "name": "GOH HAO ADEN"}, {"form": "P6-H", "mt": "6CL5", "name": "JAMIE PUTRI SIM"}, {"form": "P6-H", "mt": "6CL5", "name": "SAMUEL CHANG JIA RUI"}, {"form": "P6-H", "mt": "6CL5", "name": "THUN THANDA HTET @ TIFFANY"}, {"form": "P6-H", "mt": "6CL5", "name": "TRISTAN LOW KAI WEI"}, {"form": "P6-I", "mt": "6CL5", "name": "LEONG JIA XUAN, CARA"}, {"form": "P6-I", "mt": "6CL5", "name": "YONG SI NING REINA"}, {"form": "P6-RS", "mt": "6CL5", "name": "CARIS SEAH YU EN"}, {"form": "P6-C", "mt": "6CL6", "name": "ELIZABETH HUI"}, {"form": "P6-C", "mt": "6CL6", "name": "LAU KAI MING"}, {"form": "P6-C", "mt": "6CL6", "name": "LAVINA NGOR"}, {"form": "P6-C", "mt": "6CL6", "name": "PAN RUIYANG"}, {"form": "P6-C", "mt": "6CL6", "name": "SNG ZHE YANG"}, {"form": "P6-C", "mt": "6CL6", "name": "SOO WEN XUAN"}, {"form": "P6-C", "mt": "6CL6", "name": "TAK HEI TUNG"}, {"form": "P6-C", "mt": "6CL6", "name": "TAN YI XUAN KAYLA"}, {"form": "P6-C", "mt": "6CL6", "name": "THAM KAH HEY"}, {"form": "P6-C", "mt": "6CL6", "name": "TING KAI JUN CADEN"}, {"form": "P6-C", "mt": "6CL6", "name": "TONG PEI XUAN CHLOE"}, {"form": "P6-E", "mt": "6CL6", "name": "HUANG ZHONG LEO"}, {"form": "P6-E", "mt": "6CL6", "name": "LIM YU QIAN EVAN"}, {"form": "P6-E", "mt": "6CL6", "name": "LUCAS LOKE YING ZAK"}, {"form": "P6-E", "mt": "6CL6", "name": "NG RUI ZHAO"}, {"form": "P6-E", "mt": "6CL6", "name": "TAN CALLIE JINXIN"}, {"form": "P6-I", "mt": "6CL6", "name": "QUEK WANTING FELICIA"}, {"form": "P6-O", "mt": "6CL6", "name": "ERIC BORTOLI MACHADO"}, {"form": "P6-O", "mt": "6CL6", "name": "JOSIAH WONG TIN NOK"}, {"form": "P6-O", "mt": "6CL6", "name": "LEE KAI QI ZOEY"}, {"form": "P6-O", "mt": "6CL6", "name": "LOW RUI TENG"}, {"form": "P6-O", "mt": "6CL6", "name": "MARCUS TAY ZHE YU"}, {"form": "P6-O", "mt": "6CL6", "name": "SONG KANGRUI JEFFREY"}, {"form": "P6-O", "mt": "6CL6", "name": "TANG YISHAN"}, {"form": "P6-O", "mt": "6CL6", "name": "WEI LIXING WILLIAM"}, {"form": "P6-O", "mt": "6CL6", "name": "WONG HOI HAN, ELSA"}];
+const teachers=["CHEN JINGJING", "CHIA AI TIAN", "CHONG SHI YAN", "DONG JINGJING", "FOO SIEW YEE", "HAO XIAOXING", "HU YULAN", "HUANG YAO TIAN", "LIM LEE CHOON", "LIN YUSHI", "PENG YUANZHEN", "POH YEU PEI", "SU WAN JU", "TAN HUI JUAI", "TEY SIEW LENG", "YEO WEE KIANG", "ZHENG LIDAN"];
+const anchorFiles={};
+const form=document.getElementById('form'), mt=document.getElementById('mt'), student=document.getElementById('student'), teacher=document.getElementById('teacher');
 
-const formSel = document.getElementById('form');
-const mtSel = document.getElementById('mt');
-const stuSel = document.getElementById('student');
-const teacherSel = document.getElementById('teacher');
-
-[...new Set(roster.map(x=>x.form))].sort().forEach(x=>formSel.add(new Option(x,x)));
-teachers.forEach(x=>teacherSel.add(new Option(x,x)));
-
-formSel.addEventListener('change', ()=>{
-  mtSel.innerHTML='<option value="">— Select MT Class —</option>';
-  stuSel.innerHTML='<option value="">— Select Student —</option>';
-  stuSel.disabled=true;
-  const mts=[...new Set(roster.filter(x=>x.form===formSel.value).map(x=>x.mt))].sort();
-  mts.forEach(x=>mtSel.add(new Option(x,x)));
-  mtSel.disabled=!formSel.value;
-  updateIdentity();
-});
-mtSel.addEventListener('change', ()=>{
-  stuSel.innerHTML='<option value="">— Select Student —</option>';
-  roster.filter(x=>x.form===formSel.value && x.mt===mtSel.value)
-        .sort((a,b)=>a.name.localeCompare(b.name))
-        .forEach(x=>stuSel.add(new Option(x.name,x.name)));
-  stuSel.disabled=!mtSel.value;
-  updateIdentity();
-});
-stuSel.addEventListener('change', updateIdentity);
-teacherSel.addEventListener('change', updateIdentity);
+[...new Set(roster.map(x=>x.form))].sort().forEach(v=>form.add(new Option(v,v)));
+teachers.forEach(v=>teacher.add(new Option(v,v)));
 
 function updateIdentity(){
- document.getElementById('identity').innerHTML =
- `<strong>Form Class：</strong> ${formSel.value||'—'} &nbsp; | &nbsp; `+
- `<strong>MT Class：</strong> ${mtSel.value||'—'} &nbsp; | &nbsp; `+
- `<strong>Name：</strong> ${stuSel.value||'—'} &nbsp; | &nbsp; `+
- `<strong>Subject Teacher：</strong> ${teacherSel.value||'—'}`;
+ document.getElementById('identity').innerHTML=`<b>Form Class:</b> ${form.value||'—'} &nbsp; | &nbsp; <b>MT Class:</b> ${mt.value||'—'} &nbsp; | &nbsp; <b>Name:</b> ${student.value||'—'} &nbsp; | &nbsp; <b>Subject Teacher:</b> ${teacher.value||'—'}`;
 }
+form.onchange=()=>{
+ mt.innerHTML='<option value="">— Select —</option>'; student.innerHTML='<option value="">— Select —</option>'; student.disabled=true;
+ [...new Set(roster.filter(x=>x.form===form.value).map(x=>x.mt))].sort().forEach(v=>mt.add(new Option(v,v)));
+ mt.disabled=!form.value; updateIdentity();
+};
+mt.onchange=()=>{
+ student.innerHTML='<option value="">— Select —</option>';
+ roster.filter(x=>x.form===form.value&&x.mt===mt.value).sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>student.add(new Option(x.name,x.name)));
+ student.disabled=!mt.value; updateIdentity();
+};
+student.onchange=updateIdentity; teacher.onchange=updateIdentity;
 
-const anchorBands = [
-  {level:1,label:'等级一（上）',range:'17–20'},
-  {level:2,label:'等级二（中上）',range:'13–16'},
-  {level:3,label:'等级三（中）',range:'9–12'},
-  {level:4,label:'等级四（中下）',range:'5–8'},
-  {level:5,label:'等级五（下）',range:'1–4'}
+document.getElementById('studentFiles').onchange=e=>{
+ document.getElementById('studentFileNames').textContent=[...e.target.files].map(f=>f.name).join(' · ');
+};
+
+const bands=[
+ ['等级一（上）','17–20'],['等级二（中上）','13–16'],['等级三（中）','9–12'],['等级四（中下）','5–8'],['等级五（下）','1–4']
 ];
-let anchorDB;
 
-function openAnchorDB(){
-  return new Promise((resolve,reject)=>{
-    const req=indexedDB.open('P6WritingAnchorDB',1);
-    req.onupgradeneeded=e=>{
-      const db=e.target.result;
-      if(!db.objectStoreNames.contains('anchors')) db.createObjectStore('anchors',{keyPath:'id'});
-    };
-    req.onsuccess=e=>{anchorDB=e.target.result;resolve(anchorDB)};
-    req.onerror=()=>reject(req.error);
-  });
-}
-function anchorId(level,slot){ return `P6-L${level}-${slot}`; }
+function key(level,slot){return `anchor_${level}_${slot}`;}
+function metaKey(level,slot){return `anchorMeta_${level}_${slot}`;}
+function renderAnchors(){
+ const grid=document.getElementById('anchorGrid'); grid.innerHTML='';
+ bands.forEach((b,i)=>{
+   const level=i+1;
+   const band=document.createElement('div'); band.className='band';
+   band.innerHTML=`<h3>${b[0]}<br><small>${b[1]}</small></h3>`;
+   ['A','B'].forEach(slot=>{
+     const id=key(level,slot);
+     const saved=JSON.parse(localStorage.getItem(metaKey(level,slot))||'{}');
+     const div=document.createElement('div'); div.className='slot';
+     div.innerHTML=`
+       <div class="slot-title">样本 ${slot}</div>
+       <input id="${id}_file" type="file" accept=".jpg,.jpeg,.png,.pdf">
+       <div id="${id}_name" class="fileline">${saved.name||'尚未上传'}</div>
+       <div class="marks">
+         <input id="${id}_c" type="number" min="1" max="20" placeholder="内容 /20" value="${saved.content||''}">
+         <input id="${id}_l" type="number" min="1" max="20" placeholder="语文 /20" value="${saved.language||''}">
+       </div>
+       <div class="actions">
+         <button type="button" class="secondary" id="${id}_preview">打开样本</button>
+         <button type="button" class="primary" id="${id}_save">保存分数</button>
+         <button type="button" class="danger" id="${id}_clear">清除</button>
+       </div>
+       <div id="${id}_status" class="status">${saved.content&&saved.language?`✓ 已保存 ${saved.content} + ${saved.language} = ${Number(saved.content)+Number(saved.language)}/40`:''}</div>`;
+     band.appendChild(div);
 
-function renderAnchorGrid(){
-  const grid=document.getElementById('anchorGrid');
-  grid.innerHTML='';
-  anchorBands.forEach(b=>{
-    const card=document.createElement('div');
-    card.className='anchor-card';
-    card.innerHTML=`<h3>${b.label}<br><small>${b.range} 分</small></h3>`;
-    ['A','B'].forEach(slot=>{
-      const id=anchorId(b.level,slot);
-      const box=document.createElement('div');
-      box.className='anchor-slot';
-      box.innerHTML=`
-        <div class="slot-title">样本 ${slot}</div>
-        <input type="file" id="${id}-file" accept=".jpg,.jpeg,.png,.pdf" style="display:none">
-        <div class="file-name" id="${id}-name">尚未上传</div>
-        <div class="anchor-score">
-          <input type="number" min="1" max="20" id="${id}-content" placeholder="内容 /20">
-          <input type="number" min="1" max="20" id="${id}-language" placeholder="语文 /20">
-        </div>
-        <div class="anchor-status" id="${id}-status"></div>
-        <div class="anchor-actions">
-          <button class="secondary" type="button" onclick="document.getElementById('${id}-file').click()">上传/更换</button>
-          <button class="secondary" type="button" id="${id}-open" onclick="openAnchor('${id}')" disabled>打开</button>
-          <button class="secondary" type="button" onclick="saveAnchorScores('${id}')">保存分数</button>
-          <button class="secondary" type="button" id="${id}-remove" onclick="removeAnchor('${id}')" disabled>移除</button>
-        </div>`;
-      card.appendChild(box);
-      setTimeout(()=>{
-        document.getElementById(`${id}-file`).addEventListener('change',e=>handleAnchorFile(id,b.level,slot,e));
-        loadAnchor(id);
-      },0);
-    });
-    grid.appendChild(card);
-  });
+     setTimeout(()=>{
+       const fileInput=document.getElementById(`${id}_file`);
+       fileInput.addEventListener('change',ev=>{
+         const f=ev.target.files[0]; if(!f)return;
+         anchorFiles[id]=f;
+         document.getElementById(`${id}_name`).textContent=f.name;
+         const current=JSON.parse(localStorage.getItem(metaKey(level,slot))||'{}');
+         localStorage.setItem(metaKey(level,slot),JSON.stringify({...current,name:f.name}));
+         document.getElementById(`${id}_status`).textContent='✓ 文件已选择，现在可输入分数';
+       });
+       document.getElementById(`${id}_save`).onclick=()=>{
+         const c=Number(document.getElementById(`${id}_c`).value);
+         const l=Number(document.getElementById(`${id}_l`).value);
+         if(!Number.isInteger(c)||c<1||c>20||!Number.isInteger(l)||l<1||l>20){alert('请输入 1–20 的内容分和语文分。');return;}
+         const name=document.getElementById(`${id}_name`).textContent;
+         localStorage.setItem(metaKey(level,slot),JSON.stringify({name:name==='尚未上传'?'':name,content:c,language:l}));
+         document.getElementById(`${id}_status`).textContent=`✓ 已保存 ${c} + ${l} = ${c+l}/40`;
+       };
+       document.getElementById(`${id}_preview`).onclick=()=>{
+         const f=anchorFiles[id];
+         if(!f){alert('请先在本次打开页面中上传样本文件。');return;}
+         const url=URL.createObjectURL(f); window.open(url,'_blank'); setTimeout(()=>URL.revokeObjectURL(url),60000);
+       };
+       document.getElementById(`${id}_clear`).onclick=()=>{
+         localStorage.removeItem(metaKey(level,slot)); delete anchorFiles[id];
+         fileInput.value=''; document.getElementById(`${id}_name`).textContent='尚未上传';
+         document.getElementById(`${id}_c`).value=''; document.getElementById(`${id}_l`).value='';
+         document.getElementById(`${id}_status`).textContent='已清除';
+       };
+     },0);
+   });
+   grid.appendChild(band);
+ });
 }
+renderAnchors();
 
-async function handleAnchorFile(id,level,slot,e){
-  const file=e.target.files[0];
-  if(!file) return;
-  const allowed=['application/pdf','image/jpeg','image/png'];
-  if(!allowed.includes(file.type)){
-    alert('只支持 JPG、PNG 或 PDF 文件。'); e.target.value=''; return;
-  }
-  if(file.size > 20*1024*1024){
-    alert('文件太大。请使用 20MB 以下的文件。'); e.target.value=''; return;
-  }
-  const existing=await getAnchor(id);
-  await putAnchor({
-    id,level,slot,name:file.name,type:file.type,size:file.size,blob:file,
-    content:existing?.content ?? '', language:existing?.language ?? '',
-    updatedAt:new Date().toISOString()
-  });
-  await loadAnchor(id);
-  document.getElementById(`${id}-status`).textContent='✓ 样本已保存';
-  e.target.value='';
-}
-function getAnchor(id){
-  return new Promise((resolve,reject)=>{
-    const req=anchorDB.transaction('anchors','readonly').objectStore('anchors').get(id);
-    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
-  });
-}
-function putAnchor(record){
-  return new Promise((resolve,reject)=>{
-    const tx=anchorDB.transaction('anchors','readwrite');
-    tx.objectStore('anchors').put(record);
-    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
-  });
-}
-function deleteAnchor(id){
-  return new Promise((resolve,reject)=>{
-    const tx=anchorDB.transaction('anchors','readwrite');
-    tx.objectStore('anchors').delete(id);
-    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
-  });
-}
-async function loadAnchor(id){
-  const rec=await getAnchor(id);
-  const name=document.getElementById(`${id}-name`);
-  const open=document.getElementById(`${id}-open`);
-  const remove=document.getElementById(`${id}-remove`);
-  if(rec){
-    name.textContent=`${rec.name} (${Math.round(rec.size/1024)} KB)`;
-    document.getElementById(`${id}-content`).value=rec.content ?? '';
-    document.getElementById(`${id}-language`).value=rec.language ?? '';
-    open.disabled=false; remove.disabled=false;
-    if(rec.content && rec.language) document.getElementById(`${id}-status`).textContent=`✓ ${rec.content}+${rec.language}=${rec.content+rec.language}/40`;
-  } else {
-    name.textContent='尚未上传';
-    document.getElementById(`${id}-content`).value='';
-    document.getElementById(`${id}-language`).value='';
-    open.disabled=true; remove.disabled=true;
-  }
-}
-async function openAnchor(id){
-  const rec=await getAnchor(id);
-  if(!rec?.blob) return;
-  const url=URL.createObjectURL(rec.blob);
-  window.open(url,'_blank');
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-}
-async function saveAnchorScores(id){
-  const rec=await getAnchor(id);
-  if(!rec){ alert('请先上传样本作文。'); return; }
-  const c=Number(document.getElementById(`${id}-content`).value);
-  const l=Number(document.getElementById(`${id}-language`).value);
-  if(!Number.isInteger(c)||c<1||c>20||!Number.isInteger(l)||l<1||l>20){
-    alert('请输入 1–20 的内容分和语文分。'); return;
-  }
-  rec.content=c; rec.language=l; rec.total=c+l; rec.updatedAt=new Date().toISOString();
-  await putAnchor(rec);
-  document.getElementById(`${id}-status`).textContent=`✓ 已保存：${c} + ${l} = ${c+l}/40`;
-}
-async function removeAnchor(id){
-  if(!confirm('确定要移除这个参考样本吗？')) return;
-  await deleteAnchor(id); await loadAnchor(id);
-  document.getElementById(`${id}-status`).textContent='已移除';
-}
-openAnchorDB().then(renderAnchorGrid).catch(err=>{
-  console.error(err);
-  document.getElementById('anchorGrid').innerHTML='<div class="note">浏览器无法启动本地样本储存。请使用 Chrome 或 Edge，并允许网站储存资料。</div>';
+const tabText={
+ reason:'<b>评分依据（示范）</b><br>内容相当充实，主要情节切合题旨，发展较完整；语言大部分通顺，词汇与句式有一定变化。整体表现较接近等级二的参考标准。',
+ errors:'<b>错误分析（示范）</b><br>发现：2处错别字、1处标点问题、2句表达可更顺畅。真正接入 AI 后会逐项列出原句、问题与建议修改。',
+ teaching:'<b>教学建议（示范）</b><br>可加强高潮部分的细节描写，并训练学生运用动作、语言、心理与神态描写，使情节更具体、生动。'
+};
+document.querySelectorAll('.tabs button').forEach(btn=>btn.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+ document.getElementById('aiPanel').innerHTML=tabText[btn.dataset.tab];
 });
 
-function demo(){
- document.getElementById('c').textContent='15';document.getElementById('l').textContent='14';document.getElementById('t').textContent='29';
- document.getElementById('fc').value=15;document.getElementById('fl').value=14;document.getElementById('ft').value=29;
- document.getElementById('result').style.display='block'
+document.getElementById('demoBtn').onclick=()=>{
+ document.getElementById('aiContent').textContent='15'; document.getElementById('aiLanguage').textContent='14'; document.getElementById('aiTotal').textContent='29';
+ document.getElementById('finalContent').value='15'; document.getElementById('finalLanguage').value='14'; document.getElementById('finalTotal').value='29';
+ document.getElementById('feedback').value='内容相当充实，事情发展清楚。语句大部分通顺，词汇使用恰当。若能进一步丰富高潮部分的细节描写，并注意错别字和标点，文章会更精彩。';
+ document.getElementById('aiPanel').innerHTML=tabText.reason;
+};
+document.getElementById('clearAiBtn').onclick=()=>{
+ ['aiContent','aiLanguage','aiTotal'].forEach(id=>document.getElementById(id).textContent='—');
+ document.getElementById('aiPanel').innerHTML='点击上方 <b>Generate Demo AI Marking</b> 查看互动示范。';
+};
+function calcFinal(){
+ const c=Number(document.getElementById('finalContent').value)||0, l=Number(document.getElementById('finalLanguage').value)||0;
+ document.getElementById('finalTotal').value=(c||l)?c+l:'';
 }
-function sum(){let a=+document.getElementById('fc').value||0,b=+document.getElementById('fl').value||0;document.getElementById('ft').value=a+b}
-document.getElementById('fc').oninput=sum;document.getElementById('fl').oninput=sum;
-</script></body></html>
+document.getElementById('finalContent').oninput=calcFinal; document.getElementById('finalLanguage').oninput=calcFinal;
+</script>
+</body></html>
