@@ -29,8 +29,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .slot{margin-top:8px;border:1px solid #c9d7e7;border-radius:9px;background:#fff;padding:8px}
 .slot-title{font-weight:800;font-size:12px;margin-bottom:5px}
 .fileline{font-size:11px;color:#64748b;min-height:30px;word-break:break-all}
-.marks{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
-.marks input{padding:7px;font-size:12px}
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.marks input{
+  width:100%;
+  min-width:0;
+  padding:10px 8px;
+  font-size:14px;
+  text-align:center;
+  border:1px solid #b8c7d9;
+  border-radius:8px;
+  background:#fff;
+  -moz-appearance:textfield;
+}
+.marks input::-webkit-outer-spin-button,
+.marks input::-webkit-inner-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+}
 .actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px} .actions button{font-size:11px;padding:6px 8px}
 .status{font-size:11px;color:var(--green);font-weight:800;margin-top:5px;min-height:16px}
 .scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -42,7 +57,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .identity{background:#f8fbff;border:1px solid #d8e8fb;border-radius:10px;padding:10px;margin-bottom:18px;font-size:13px}
 .rubric{display:grid;grid-template-columns:85px repeat(5,1fr);font-size:11px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .rubric div{padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)} .rubric .head{background:#edf4fc;font-weight:800}
-@media(max-width:1100px){.toolbar{grid-template-columns:1fr 1fr} .anchor-grid{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:1250px){.toolbar{grid-template-columns:1fr 1fr} .anchor-grid{grid-template-columns:1fr 1fr 1fr}}
 @media(max-width:850px){.grid,.toolbar{grid-template-columns:1fr} .anchor-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -170,8 +185,8 @@ function renderAnchors(){
        <input id="${id}_file" type="file" accept=".jpg,.jpeg,.png,.pdf">
        <div id="${id}_name" class="fileline">${saved.name||'尚未上传'}</div>
        <div class="marks">
-         <input id="${id}_c" type="number" min="1" max="20" placeholder="内容 /20" value="${saved.content||''}">
-         <input id="${id}_l" type="number" min="1" max="20" placeholder="语文 /20" value="${saved.language||''}">
+         <input id="${id}_c" type="text" inputmode="numeric" maxlength="2" placeholder="内容 /20" value="${saved.content||''}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,2)">
+         <input id="${id}_l" type="text" inputmode="numeric" maxlength="2" placeholder="语文 /20" value="${saved.language||''}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,2)">
        </div>
        <div class="actions">
          <button type="button" class="secondary" id="${id}_preview">打开样本</button>
