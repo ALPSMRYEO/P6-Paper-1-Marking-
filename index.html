@@ -27,7 +27,18 @@ button{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:point
 .badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff1d6;color:var(--amber);font-size:12px;font-weight:700}
 .tabs{display:flex;gap:7px;margin-bottom:12px}.tabs button{background:#edf2f7;color:#526477}.tabs .on{background:var(--blue);color:white}
 .feedback{background:#f8fafc;border-left:4px solid var(--blue);padding:12px;border-radius:7px;line-height:1.65}
-.anchor{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.anchor button{background:#f0f4f9;color:#425a78}.anchor button:hover{background:#dce9fa}
+.anchor{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.anchor-card{background:#f8fbff;border:1px solid #d8e5f3;border-radius:11px;padding:10px;min-width:0}
+.anchor-card h3{margin:0 0 8px;font-size:14px;color:#294d7d;text-align:center}
+.anchor-slot{border:1px dashed #a8bfd9;border-radius:9px;padding:9px;margin-top:8px;background:white}
+.anchor-slot .slot-title{font-size:12px;font-weight:800;color:#425a78;margin-bottom:6px}
+.anchor-slot .file-name{font-size:11px;color:#64748b;word-break:break-all;min-height:28px}
+.anchor-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.anchor-actions button{padding:6px 8px;font-size:11px}
+.anchor-score{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+.anchor-score input{padding:6px;font-size:12px}
+.anchor-status{font-size:10px;color:#21865a;font-weight:700;margin-top:5px}
+
 .note{font-size:12px;color:#64748b;line-height:1.5}.footer{text-align:center;color:#8190a5;font-size:12px;padding:14px}
 .identity{background:#f8fbff;border:1px solid #d8e8fb;border-radius:12px;padding:12px;margin-bottom:18px;font-size:13px}
 .identity strong{color:#173f7a}
@@ -72,8 +83,8 @@ button{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:point
 
 <section>
 <div class="card"><h2>③ 标准化参考作文 · Anchor Scripts</h2>
-<p class="note">每个等级可存放 2 篇经教师标准化后确认分数的作文。AI 评分时同时参考评分表与这些样本。</p>
-<div class="anchor"><button>等级一<br>样本 A / B</button><button>等级二<br>样本 A / B</button><button>等级三<br>样本 A / B</button><button>等级四<br>样本 A / B</button><button>等级五<br>样本 A / B</button></div>
+<p class="note">每个等级可上传 2 篇经标准化后确认的作文。支持 JPG / PNG / PDF。请同时填入该样本的内容分与语文分；文件会保存在本浏览器中。</p>
+<div class="anchor" id="anchorGrid"></div>
 </div>
 
 <div class="card"><h2>④ AI 建议评分 <span class="badge">需教师确认</span></h2>
@@ -132,6 +143,152 @@ function updateIdentity(){
  `<strong>Name：</strong> ${stuSel.value||'—'} &nbsp; | &nbsp; `+
  `<strong>Subject Teacher：</strong> ${teacherSel.value||'—'}`;
 }
+
+const anchorBands = [
+  {level:1,label:'等级一（上）',range:'17–20'},
+  {level:2,label:'等级二（中上）',range:'13–16'},
+  {level:3,label:'等级三（中）',range:'9–12'},
+  {level:4,label:'等级四（中下）',range:'5–8'},
+  {level:5,label:'等级五（下）',range:'1–4'}
+];
+let anchorDB;
+
+function openAnchorDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('P6WritingAnchorDB',1);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('anchors')) db.createObjectStore('anchors',{keyPath:'id'});
+    };
+    req.onsuccess=e=>{anchorDB=e.target.result;resolve(anchorDB)};
+    req.onerror=()=>reject(req.error);
+  });
+}
+function anchorId(level,slot){ return `P6-L${level}-${slot}`; }
+
+function renderAnchorGrid(){
+  const grid=document.getElementById('anchorGrid');
+  grid.innerHTML='';
+  anchorBands.forEach(b=>{
+    const card=document.createElement('div');
+    card.className='anchor-card';
+    card.innerHTML=`<h3>${b.label}<br><small>${b.range} 分</small></h3>`;
+    ['A','B'].forEach(slot=>{
+      const id=anchorId(b.level,slot);
+      const box=document.createElement('div');
+      box.className='anchor-slot';
+      box.innerHTML=`
+        <div class="slot-title">样本 ${slot}</div>
+        <input type="file" id="${id}-file" accept=".jpg,.jpeg,.png,.pdf" style="display:none">
+        <div class="file-name" id="${id}-name">尚未上传</div>
+        <div class="anchor-score">
+          <input type="number" min="1" max="20" id="${id}-content" placeholder="内容 /20">
+          <input type="number" min="1" max="20" id="${id}-language" placeholder="语文 /20">
+        </div>
+        <div class="anchor-status" id="${id}-status"></div>
+        <div class="anchor-actions">
+          <button class="secondary" type="button" onclick="document.getElementById('${id}-file').click()">上传/更换</button>
+          <button class="secondary" type="button" id="${id}-open" onclick="openAnchor('${id}')" disabled>打开</button>
+          <button class="secondary" type="button" onclick="saveAnchorScores('${id}')">保存分数</button>
+          <button class="secondary" type="button" id="${id}-remove" onclick="removeAnchor('${id}')" disabled>移除</button>
+        </div>`;
+      card.appendChild(box);
+      setTimeout(()=>{
+        document.getElementById(`${id}-file`).addEventListener('change',e=>handleAnchorFile(id,b.level,slot,e));
+        loadAnchor(id);
+      },0);
+    });
+    grid.appendChild(card);
+  });
+}
+
+async function handleAnchorFile(id,level,slot,e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const allowed=['application/pdf','image/jpeg','image/png'];
+  if(!allowed.includes(file.type)){
+    alert('只支持 JPG、PNG 或 PDF 文件。'); e.target.value=''; return;
+  }
+  if(file.size > 20*1024*1024){
+    alert('文件太大。请使用 20MB 以下的文件。'); e.target.value=''; return;
+  }
+  const existing=await getAnchor(id);
+  await putAnchor({
+    id,level,slot,name:file.name,type:file.type,size:file.size,blob:file,
+    content:existing?.content ?? '', language:existing?.language ?? '',
+    updatedAt:new Date().toISOString()
+  });
+  await loadAnchor(id);
+  document.getElementById(`${id}-status`).textContent='✓ 样本已保存';
+  e.target.value='';
+}
+function getAnchor(id){
+  return new Promise((resolve,reject)=>{
+    const req=anchorDB.transaction('anchors','readonly').objectStore('anchors').get(id);
+    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+  });
+}
+function putAnchor(record){
+  return new Promise((resolve,reject)=>{
+    const tx=anchorDB.transaction('anchors','readwrite');
+    tx.objectStore('anchors').put(record);
+    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+  });
+}
+function deleteAnchor(id){
+  return new Promise((resolve,reject)=>{
+    const tx=anchorDB.transaction('anchors','readwrite');
+    tx.objectStore('anchors').delete(id);
+    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+  });
+}
+async function loadAnchor(id){
+  const rec=await getAnchor(id);
+  const name=document.getElementById(`${id}-name`);
+  const open=document.getElementById(`${id}-open`);
+  const remove=document.getElementById(`${id}-remove`);
+  if(rec){
+    name.textContent=`${rec.name} (${Math.round(rec.size/1024)} KB)`;
+    document.getElementById(`${id}-content`).value=rec.content ?? '';
+    document.getElementById(`${id}-language`).value=rec.language ?? '';
+    open.disabled=false; remove.disabled=false;
+    if(rec.content && rec.language) document.getElementById(`${id}-status`).textContent=`✓ ${rec.content}+${rec.language}=${rec.content+rec.language}/40`;
+  } else {
+    name.textContent='尚未上传';
+    document.getElementById(`${id}-content`).value='';
+    document.getElementById(`${id}-language`).value='';
+    open.disabled=true; remove.disabled=true;
+  }
+}
+async function openAnchor(id){
+  const rec=await getAnchor(id);
+  if(!rec?.blob) return;
+  const url=URL.createObjectURL(rec.blob);
+  window.open(url,'_blank');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function saveAnchorScores(id){
+  const rec=await getAnchor(id);
+  if(!rec){ alert('请先上传样本作文。'); return; }
+  const c=Number(document.getElementById(`${id}-content`).value);
+  const l=Number(document.getElementById(`${id}-language`).value);
+  if(!Number.isInteger(c)||c<1||c>20||!Number.isInteger(l)||l<1||l>20){
+    alert('请输入 1–20 的内容分和语文分。'); return;
+  }
+  rec.content=c; rec.language=l; rec.total=c+l; rec.updatedAt=new Date().toISOString();
+  await putAnchor(rec);
+  document.getElementById(`${id}-status`).textContent=`✓ 已保存：${c} + ${l} = ${c+l}/40`;
+}
+async function removeAnchor(id){
+  if(!confirm('确定要移除这个参考样本吗？')) return;
+  await deleteAnchor(id); await loadAnchor(id);
+  document.getElementById(`${id}-status`).textContent='已移除';
+}
+openAnchorDB().then(renderAnchorGrid).catch(err=>{
+  console.error(err);
+  document.getElementById('anchorGrid').innerHTML='<div class="note">浏览器无法启动本地样本储存。请使用 Chrome 或 Edge，并允许网站储存资料。</div>';
+});
+
 function demo(){
  document.getElementById('c').textContent='15';document.getElementById('l').textContent='14';document.getElementById('t').textContent='29';
  document.getElementById('fc').value=15;document.getElementById('fl').value=14;document.getElementById('ft').value=29;
